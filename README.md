@@ -12,7 +12,7 @@ This plugin connects your agent to the send21 MCP server with sign-in (`https://
 
 ## How it works
 
-Agents prepare pay links and payment drafts. A person signs in their own wallet. send21 is non-custodial: it never holds keys or funds, never signs and never broadcasts, so no API key can move money.
+Agents prepare pay links and payment drafts. A person signs and sends the payment from their own wallet. send21 is non-custodial: it never holds keys or funds, never signs and never broadcasts, so no API key can move money.
 
 Supported: BTC (on-chain and Lightning), USDC, USDT, EURC, SOL and ETH on Bitcoin, Solana, Ethereum, Base, Arbitrum and Polygon. USDT is supported on Solana and Ethereum only. Prices can be set in any of 161 fiat currencies.
 
