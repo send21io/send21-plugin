@@ -21,7 +21,7 @@ Events: `draft.created`, `draft.seen`, `draft.confirmed`, `draft.amount_mismatch
 - `POST`, `Content-Type: application/json`, body `{ "event": "<type>", "data": { ... } }`.
 - Any 2xx counts as delivered. Anything else, or no answer within 15 seconds, is retried after 1, 2, 4, 8 minutes and so on, up to 8 attempts.
 - Deliveries can arrive out of order.
-- Headers: `X-Send21-Event`, `X-Send21-Delivery` (unique id; retries reuse it), `X-Send21-Timestamp`, `X-Send21-Signature` (legacy) and `X-Send21-Signature-V2` (recommended).
+- Headers: `X-Send21-Event`, `X-Send21-Delivery` (unique id; retries reuse it), `X-Send21-Timestamp`, `X-Send21-Signature-V2`.
 
 ## Verify X-Send21-Signature-V2
 
@@ -63,7 +63,7 @@ if t and v1 and abs(time.time() - int(t.group(1))) <= 300:
     valid = hmac.compare_digest(expected, v1.group(1))
 ```
 
-The legacy `X-Send21-Signature` (`sha256=` plus the HMAC of the raw body only) still works, but it has no timestamp, so a copied delivery passes it again. Prefer V2.
+The older body-only `X-Send21-Signature` is no longer sent (since 26 November 2026). Verify `X-Send21-Signature-V2` only.
 
 ## Handle repeats yourself
 
