@@ -35,9 +35,19 @@ Call `create_payment_request` (scope `drafts:write`) with:
 
 The response contains `payPath`. The link to share is `https://send21.io` followed by that path. The payer scans one standard QR code (BIP-21, Solana Pay, EIP-681 or a Lightning invoice) from any wallet.
 
+If `create_payment_request` or `create_draft` answers `429`, send21 is limiting how fast payments are created (at most 100 payments per hour to one receiving address, outside Bitcoin, and other rate limits). Treat it as "try later": tell the user, wait, and do not retry at once in a loop.
+
+## What the payer pays
+
+- Outside Bitcoin, send21 adds a small random tail (under one cent for the stablecoins) to every amount. 50 USDC becomes for example 50.004317 USDC. `amountTailBaseUnits` says how much was added; it is part of `amountSats` (0 on Bitcoin). Why: https://send21.io/docs/currencies#why-odd-amount
+- Tell the payer to pay the amount shown on the pay page, never a rounded amount. When you quote an amount in a message, quote it with every digit, or point to the pay link.
+- A draft or checkout response on Solana, or on USDC, USDT or EURC on Ethereum, Base, Arbitrum and Polygon, also carries `paymentReference` (`value`, `method`, `calldata` on EVM, `note`). The pay page's Solana Pay link, QR code and "Pay with browser wallet" button include it. An EIP-681 link or QR cannot carry it on EVM chains.
+- An agent that pays itself sends the amount `amountSats` exactly. On EVM chains it sends `paymentReference.calldata` as the transaction data to `tokenAddress`; on Solana it adds `paymentReference.value` to the transfer. The agent signs and sends it from its operator's own wallet. send21 never signs or broadcasts.
+- A transfer without the reference counts by its exact amount only if it lands 15 seconds or more after the payment was created, so create the payment first, then pay.
+
 ## After creating
 
-- Show the user the link, the amount and currency, the accepted currencies, the expiry (`expiresAt`), and any `changeSignals` (`new_address`, `new_asset`, `unusual_amount`). The pay page shows the same lines to the payer.
+- Show the user the link, the amount and currency, the accepted currencies, the expiry (`expiresAt`), and any `changeSignals` (`new_address`, `new_asset`, `unusual_amount`). The pay page shows the same lines to the payer. The crypto amount is only fixed once the payer picks a currency; then it is `amountSats` on the draft, with its tail.
 - Do not report the invoice as paid until send21 reports it confirmed. Use the `check-payment` skill or a signed `draft.confirmed` webhook.
 
 ## Never

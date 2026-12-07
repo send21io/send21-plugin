@@ -7,7 +7,7 @@ This plugin connects your agent to the send21 MCP server with sign-in (`https://
 | Skill | What it does |
 | --- | --- |
 | `create-pay-link` | Create a fiat-priced pay link for an invoice or order, paid to the owner's own approved addresses |
-| `check-payment` | Check whether a pay link or draft is paid, and bring a payment with a different amount (within 10%) to the owner to accept or decline |
+| `check-payment` | Check whether a pay link or draft is paid, and bring a payment with a different amount (within 10%) to the owner to decide. On a draft with a payment reference a different amount without the reference can only be declined |
 | `verify-webhooks` | Build a receiver that verifies `X-Send21-Signature-V2`, refuses stale deliveries and ignores repeated delivery ids |
 
 ## How it works

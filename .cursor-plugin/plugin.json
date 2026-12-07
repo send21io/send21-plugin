@@ -1,7 +1,7 @@
 {
   "name": "send21",
   "displayName": "send21",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Crypto pay links and API for people and AI agents. Agents prepare pay links and payment drafts over the send21 MCP server; a person signs and sends the payment from their own wallet. send21 never holds keys or funds.",
   "author": {
     "name": "send21",
