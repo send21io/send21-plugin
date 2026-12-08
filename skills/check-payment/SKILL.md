@@ -19,15 +19,15 @@ description: Check whether a send21 pay link or payment draft has been paid, and
 
 Draft statuses: `AwaitingPayment`, `Seen` (seen on-chain, not yet confirmed), `Confirmed`, `Expired`, `Cancelled`. Treat only `Confirmed` as paid. Before a payment is marked confirmed, send21 checks the transaction at a second source; a replaced or reorged-out payment sends the draft back to `AwaitingPayment`.
 
-When you show a draft (`get_draft`) or the checkout behind a pay link, include the amount to pay (`amountSats`, which outside Bitcoin ends in a small random tail, `amountTailBaseUnits`) and, where present, `paymentReference` (`value`, `method`, `calldata` on EVM chains, `note`). Say "pay the amount shown", never a rounded amount. A payer or agent that pays itself sends exactly `amountSats`; on EVM chains it sends `paymentReference.calldata` to `tokenAddress`, and on Solana it adds `paymentReference.value` to the transfer. Why: https://send21.io/docs/currencies#why-odd-amount
+When you show a draft (`get_draft`) or the checkout behind a pay link, include the amount to pay (`amountSats`, which on every on-chain payment ends in a small random tail, `amountTailBaseUnits`) and, where present, `paymentReference` (`value`, `method`, `calldata` on EVM chains, `note`). Say "pay the amount shown", never a rounded amount. A payer or agent that pays itself sends exactly `amountSats`; on EVM chains it sends `paymentReference.calldata` to `tokenAddress`, and on Solana it adds `paymentReference.value` to the transfer. Why: https://send21.io/docs/currencies#why-odd-amount
 
-Poll gently: the limit is 300 requests per minute per key, then 429. A 429 (also when creating payments: at most 100 payments per hour to one receiving address, outside Bitcoin) means "try later": wait and do not retry at once. Prefer webhooks (see the `verify-webhooks` skill) over tight polling.
+Poll gently: the limit is 300 requests per minute per key, then 429. A 429 (also when creating payments: at most 100 payments per hour to one receiving address) means "try later": wait and do not retry at once. Prefer webhooks (see the `verify-webhooks` skill) over tight polling.
 
 ## A payment with a different amount
 
 A transfer within 10% of the billed amount (over or under) is never confirmed on its own. Transfers more than 10% off are not matched to the draft at all.
 
-On a draft with a `paymentReference` (Solana, and USDC, USDT or EURC on Ethereum, Base, Arbitrum and Polygon), a different amount counts only if the transfer carries the reference. A payer who rounded the amount (50.00 instead of 50.004317) sends a different amount, usually without the reference. send21 cannot tell it from someone else's transfer to the same address, so the receiver cannot accept it (see below). On Bitcoin, Lightning and native ETH there is no reference and nothing changed.
+On a draft with a `paymentReference` (Solana, and USDC, USDT or EURC on Ethereum, Base, Arbitrum and Polygon), a different amount counts only if the transfer carries the reference. A payer who rounded the amount (50.00 instead of 50.004317) sends a different amount, usually without the reference. send21 cannot tell it from someone else's transfer to the same address, so the receiver cannot accept it (see below). On Bitcoin, Lightning and native ETH there is no reference, so the owner can still accept a different amount by hand.
 
 When it happens:
 
@@ -46,7 +46,7 @@ What to do:
 
 If nobody decides: 2 hours before the draft expires, one `draft.mismatch_reminder` is sent (and an email). At expiry the draft becomes `Expired` with `reviewState: unresolved`, and `draft.mismatch_unresolved` is sent. It can still be accepted afterwards.
 
-If the owner set a `shortfallPolicy`, short payments within that percent are accepted automatically (`acceptReason: "auto: shortfallPolicy"`). On a draft with a `paymentReference` that only happens when the short transfer carries the reference; otherwise it waits for the owner, who can only decline it. Overpayments always wait for a person.
+If the owner set a `shortfallPolicy`, short payments within that percent are accepted automatically (`acceptReason: "auto: shortfallPolicy"`). That only happens when the short transfer carries the draft's `paymentReference`, so never on Bitcoin or native ETH, which have none. A short payment without the reference waits for the owner. On a draft with a `paymentReference` the owner cannot accept it, only decline it; on Bitcoin, Lightning and native ETH the owner can still accept it. Overpayments always wait for a person.
 
 ## Never
 

@@ -72,6 +72,6 @@ Retries reuse the same `X-Send21-Delivery` id. Your receiver must store the deli
 ## Before you ship goods
 
 - Act on `draft.confirmed`, after the signature check passes.
-- Check that the amount, currency and `orderId` are the ones you expect. Reconcile on `draftId`, `orderId`, the transaction id and `amountSats` (the amount of the draft, which outside Bitcoin includes a small random tail), or on the fiat price. Never on the crypto amount you originally asked for: it differs from `amountSats` by the tail.
+- Check that the amount, currency and `orderId` are the ones you expect. Reconcile on `draftId`, `orderId`, the transaction id and `amountSats` (the amount of the draft, which on every on-chain payment includes a small random tail), or on the fiat price. Never on the crypto amount you originally asked for: it differs from `amountSats` by the tail.
 - `draft.amount_mismatch` is not a payment confirmation. It pays the draft only after the owner accepts it (see the `check-payment` skill).
 - Never mark an order paid from the browser.
